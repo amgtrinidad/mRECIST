@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mRECIST Calculator — Wide Table (A2HS)</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="mRECIST">
+<style>
+  :root{ --pad:12px; --border:#dcdcdc; --br:12px; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family: -apple-system, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif; color:#111; background:#fff; }
+  header{ position:sticky; top:0; z-index:10; background:#fff; border-bottom:1px solid var(--border); padding:var(--pad); }
+  h1{ margin:0 0 6px; font-size:1.2rem; }
+  .hint{ color:#666; font-size:12px; }
+  main{ padding:var(--pad); }
+  .actions{ display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+  button{ border:1px solid var(--border); background:#fff; border-radius:10px; padding:12px 16px; font-size:16px; cursor:pointer; }
+  button.primary{ background:#111; color:#fff; border-color:#111; }
+  .table-wrap{ overflow-x:auto; border:1px solid var(--border); border-radius:var(--br); }
+  table{ border-collapse:separate; border-spacing:0; width:1400px; }
+  th, td{ border-bottom:1px solid var(--border); border-right:1px solid var(--border); padding:8px; text-align:center; background:#fff; }
+  th:last-child, td:last-child{ border-right:none; }
+  thead th{ position:sticky; top:0; z-index:2; background:#fafafa; }
+  thead tr:first-child th{ border-bottom:2px solid #ccc; }
+  tbody tr:nth-child(even) td{ background:#fcfcfc; }
+  td.index{ position:sticky; left:0; z-index:1; background:#fff; font-weight:600; }
+  input[type="text"]{ width:100%; padding:14px; border:1px solid var(--border); border-radius:10px; font-size:18px; text-align:right; }
+  .out{ background:#fafafa; font-variant-numeric:tabular-nums; font-size:16px; }
+  .summary{ margin-top:12px; display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  .box{ border:1px solid var(--border); border-radius:var(--br); padding:12px; background:#fafafa; }
+  .status{ font-weight:700; }
+  .ok{ background:#e6ffed; }
+  .warn{ background:#fff7e6; }
+  .danger{ background:#fff1f0; }
+  @media print{ header, .actions{ display:none; } .table-wrap{ border:none; } table{ width:100%; } td.index{ position:static; } thead th{ position:static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>mRECIST Calculator — Wide Table</h1>
+  <div class="hint">Tabular layout with very wide input boxes. Scroll sideways if it exceeds your screen. Add to Home Screen from Safari for full-screen use.</div>
+</header>
+
+<main>
+  <div class="actions">
+    <button id="calc" class="primary">Calculate</button>
+    <button id="clear">Clear</button>
+    <button id="printBtn">Print</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tbl" aria-label="Lesion measurements table">
+      <colgroup>
+        <col style="width:60px">
+        <col style="width:150px"><col style="width:150px"><col style="width:150px">
+        <col style="width:150px"><col style="width:150px"><col style="width:150px">
+        <col style="width:200px"><col style="width:200px">
+      </colgroup>
+      <thead>
+        <tr>
+          <th rowspan="2">#</th>
+          <th colspan="3">Previous (mm)</th>
+          <th colspan="3">Current (mm)</th>
+          <th rowspan="2">Prev Volume (mm³)</th>
+          <th rowspan="2">Curr Volume (mm³)</th>
+        </tr>
+        <tr>
+          <th>Longest (L)</th><th>Width (W)</th><th>Height (H)</th>
+          <th>Longest (L)</th><th>Width (W)</th><th>Height (H)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- 5 rows hardcoded -->
+        
+        <tr>
+          <td class="index">1</td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 1 Prev L\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 1 Prev W\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 1 Prev H\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 1 Curr L\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 1 Curr W\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 1 Curr H\"></td>
+          <td class=\"out vprev\">0</td>
+          <td class=\"out vcurr\">0</td>
+        </tr>
+        <tr>
+          <td class="index">2</td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 2 Prev L\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 2 Prev W\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 2 Prev H\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 2 Curr L\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 2 Curr W\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 2 Curr H\"></td>
+          <td class=\"out vprev\">0</td>
+          <td class=\"out vcurr\">0</td>
+        </tr>
+        <tr>
+          <td class="index">3</td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 3 Prev L\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 3 Prev W\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 3 Prev H\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 3 Curr L\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 3 Curr W\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 3 Curr H\"></td>
+          <td class=\"out vprev\">0</td>
+          <td class=\"out vcurr\">0</td>
+        </tr>
+        <tr>
+          <td class="index">4</td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 4 Prev L\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 4 Prev W\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 4 Prev H\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 4 Curr L\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 4 Curr W\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 4 Curr H\"></td>
+          <td class=\"out vprev\">0</td>
+          <td class=\"out vcurr\">0</td>
+        </tr>
+        <tr>
+          <td class="index">5</td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 5 Prev L\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 5 Prev W\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 5 Prev H\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 5 Curr L\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 5 Curr W\"></td>
+          <td><input type=\"text\" inputmode=\"decimal\" aria-label=\"Lesion 5 Curr H\"></td>
+          <td class=\"out vprev\">0</td>
+          <td class=\"out vcurr\">0</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="summary" id="summaryBox">
+    <div class="box">
+      <h3>Longest Diameters (LD)</h3>
+      <div>Sum Previous LD: <b id="sumLDPrev">0</b> mm</div>
+      <div>Sum Current LD: <b id="sumLDCurr">0</b> mm</div>
+      <div>% Change LD: <b id="pctLD">0%</b></div>
+    </div>
+    <div class="box">
+      <h3>Total Volume</h3>
+      <div>Prev Total Volume: <b id="sumVPrev">0</b> mm³</div>
+      <div>Curr Total Volume: <b id="sumVCurr">0</b> mm³</div>
+      <div>% Change Volume: <b id="pctV">0%</b></div>
+    </div>
+    <div class="box" style="grid-column:1/-1">
+      <h3>mRECIST Interpretation</h3>
+      <div>Based on sum of LDs:</div>
+      <div class="status" id="status">Stable Disease (SD)</div>
+      <div class="hint">PR ≥ 30% decrease • PD ≥ 20% increase (and ≥ 5 mm absolute). Otherwise SD.</div>
+    </div>
+  </div>
+</main>
+
+<script>
+function toNum(x){ const v=parseFloat(String(x||'').replace(/[^0-9.\-]/g,'')); return isNaN(v)?0:v; }
+function vol(L,W,H){ return Math.PI/6 * L * W * H; }
+function fmt(n,d){ return Number(n).toLocaleString(undefined,{maximumFractionDigits:d}); }
+
+function calculate(){
+  const rows=document.querySelectorAll('#tbl tbody tr');
+  let sumLDPrev=0,sumLDCurr=0,sumVPrev=0,sumVCurr=0;
+  rows.forEach(tr=>{
+    const ins=tr.querySelectorAll('input');
+    const Lp=toNum(ins[0].value), Wp=toNum(ins[1].value), Hp=toNum(ins[2].value);
+    const Lc=toNum(ins[3].value), Wc=toNum(ins[4].value), Hc=toNum(ins[5].value);
+    const Vp=vol(Lp,Wp,Hp), Vc=vol(Lc,Wc,Hc);
+    tr.querySelector('.vprev').textContent=fmt(Vp,0);
+    tr.querySelector('.vcurr').textContent=fmt(Vc,0);
+    sumLDPrev+=Lp; sumLDCurr+=Lc; sumVPrev+=Vp; sumVCurr+=Vc;
+  });
+  const pctLD=sumLDPrev? (sumLDCurr-sumLDPrev)/sumLDPrev*100 : 0;
+  const pctV =sumVPrev? (sumVCurr-sumVPrev)/sumVPrev*100 : 0;
+  document.getElementById('sumLDPrev').textContent=fmt(sumLDPrev,0);
+  document.getElementById('sumLDCurr').textContent=fmt(sumLDCurr,0);
+  document.getElementById('pctLD').textContent=fmt(pctLD,1)+'%';
+  document.getElementById('sumVPrev').textContent=fmt(sumVPrev,0);
+  document.getElementById('sumVCurr').textContent=fmt(sumVCurr,0);
+  document.getElementById('pctV').textContent=fmt(pctV,1)+'%';
+  let status='Stable Disease (SD)';
+  if (pctLD <= -30) status='Partial Response (PR)';
+  if (pctLD >= 20 && (sumLDCurr - sumLDPrev) >= 5) status='Progressive Disease (PD)';
+  const s=document.getElementById('status'); s.textContent=status;
+  const box=document.getElementById('summaryBox');
+  box.classList.remove('ok','warn','danger');
+  box.classList.add(status.includes('PR')?'ok':status.includes('PD')?'danger':'warn');
+}
+
+function clearAll(){
+  document.querySelectorAll('#tbl input').forEach(i=>i.value='');
+  document.querySelectorAll('.vprev,.vcurr').forEach(c=>c.textContent='0');
+  document.getElementById('sumLDPrev').textContent='0';
+  document.getElementById('sumLDCurr').textContent='0';
+  document.getElementById('pctLD').textContent='0%';
+  document.getElementById('sumVPrev').textContent='0';
+  document.getElementById('sumVCurr').textContent='0';
+  document.getElementById('pctV').textContent='0%';
+  document.getElementById('status').textContent='Stable Disease (SD)';
+  document.getElementById('summaryBox').classList.remove('ok','warn','danger');
+}
+
+document.getElementById('calc').addEventListener('click', calculate);
+document.getElementById('clear').addEventListener('click', clearAll);
+document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+document.addEventListener('input', (e)=>{ if (e.target.tagName==='INPUT') calculate(); });
+
+if (window.navigator.standalone) {
+  document.addEventListener('click', function(e){
+    const el = e.target.closest('a[href]');
+    if(el && el.href.indexOf(location.origin)===0){ e.preventDefault(); location.href = el.href; }
+  });
+}
+</script>
+</body>
+</html>
